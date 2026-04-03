@@ -1,0 +1,261 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:mauiBookManager.Converters"
+             x:Class="mauiBookManager.MainPage"
+             x:Name="page"
+             Title="Gestionnaire de livres"
+             BackgroundColor="#F1F5F9">
+
+    <ContentPage.Resources>
+        <conv:GenreToColorConverter x:Key="GenreToColor"/>
+        <Style x:Key="FormLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="TextColor" Value="#374151"/>
+            <Setter Property="Margin" Value="0,10,0,3"/>
+        </Style>
+        <Style x:Key="FormEntry" TargetType="Entry">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="TextColor" Value="Black"/>
+        </Style>
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="HeightRequest" Value="38"/>
+            <Setter Property="TextColor" Value="White"/>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto" Padding="12" ColumnSpacing="0" RowSpacing="10">
+
+        <!-- Main content: form left + list right -->
+        <Grid Grid.Row="0" ColumnDefinitions="300,*" ColumnSpacing="12">
+
+            <!-- LEFT : Formulaire -->
+            <Border Grid.Column="0"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <ScrollView>
+                    <VerticalStackLayout Padding="18,16" Spacing="0">
+
+                        <Label Text="Formulaire"
+                               FontSize="17" FontAttributes="Bold"
+                               TextColor="#1E293B" Margin="0,0,0,4"/>
+
+                        <Label Text="Titre *" Style="{StaticResource FormLabel}"/>
+                        <Entry Text="{Binding Title}"
+                               Placeholder="Titre du livre"
+                               Style="{StaticResource FormEntry}"/>
+
+                        <Label Text="Auteur *" Style="{StaticResource FormLabel}"/>
+                        <Entry Text="{Binding Author}"
+                               Placeholder="Nom de l'auteur"
+                               Style="{StaticResource FormEntry}"/>
+
+                        <Label Text="Année" Style="{StaticResource FormLabel}"/>
+                        <Entry Text="{Binding YearText}"
+                               Placeholder="ex. 1984"
+                               Keyboard="Numeric"
+                               Style="{StaticResource FormEntry}"/>
+
+                        <Label Text="Genre" Style="{StaticResource FormLabel}"/>
+                        <Picker ItemsSource="{Binding Genres}"
+                                SelectedItem="{Binding Genre}"
+                                Title="Choisir un genre"
+                                BackgroundColor="White"
+                                TextColor="Black"
+                                TitleColor="#6B7280"
+                                FontSize="14"/>
+
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,14,0,4" ColumnSpacing="8">
+                            <CheckBox Grid.Column="0"
+                                      IsChecked="{Binding IsRead}"
+                                      Color="#16A34A"/>
+                            <Label Grid.Column="1"
+                                   Text="Lu ?"
+                                   FontSize="14"
+                                   TextColor="#374151"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView HeightRequest="1" Color="#E2E8F0" Margin="0,12,0,8"/>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0"
+                                    Text="Ajouter"
+                                    Command="{Binding AddCommand}"
+                                    BackgroundColor="#16A34A"
+                                    Style="{StaticResource ActionButton}"/>
+                            <Button Grid.Column="1"
+                                    Text="Modifier"
+                                    Command="{Binding UpdateCommand}"
+                                    BackgroundColor="#2563EB"
+                                    Style="{StaticResource ActionButton}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,8,0,0">
+                            <Button Grid.Column="0"
+                                    Text="Supprimer"
+                                    Command="{Binding DeleteCommand}"
+                                    BackgroundColor="#DC2626"
+                                    Style="{StaticResource ActionButton}"/>
+                            <Button Grid.Column="1"
+                                    Text="Effacer"
+                                    Command="{Binding ClearCommand}"
+                                    BackgroundColor="#6B7280"
+                                    Style="{StaticResource ActionButton}"/>
+                        </Grid>
+
+                        <Label Text="Tapez un livre pour le sélectionner."
+                               FontSize="11"
+                               TextColor="#9CA3AF"
+                               Margin="0,14,0,0"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+
+            <!-- RIGHT : Recherche + filtre + liste -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+
+                <!-- Barre de recherche -->
+                <Border Grid.Row="0"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeThickness="1"
+                        Padding="12,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="10"/>
+                    </Border.StrokeShape>
+                    <Entry Text="{Binding SearchTerm}"
+                           Placeholder="Rechercher par titre ou auteur..."
+                           BackgroundColor="Transparent"
+                           TextColor="Black"
+                           FontSize="14"
+                           HeightRequest="42"/>
+                </Border>
+
+                <!-- Filtre -->
+                <Border Grid.Row="1"
+                        BackgroundColor="White"
+                        Stroke="#E2E8F0"
+                        StrokeThickness="1"
+                        Padding="14,10">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="10"/>
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="Livres lus uniquement"
+                               FontSize="14"
+                               TextColor="#374151"
+                               VerticalOptions="Center"/>
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding ShowReadOnly}"
+                                OnColor="#16A34A"
+                                VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- CollectionView -->
+                <CollectionView Grid.Row="2"
+                                ItemsSource="{Binding Books}">
+
+                    <CollectionView.EmptyView>
+                        <Label Text="Aucun livre à afficher."
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               TextColor="#9CA3AF"
+                               FontSize="15"
+                               Margin="0,40"/>
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border BackgroundColor="White"
+                                    Stroke="#E2E8F0"
+                                    StrokeThickness="1"
+                                    Padding="14,12"
+                                    Margin="0,4">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10"/>
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={x:Reference page}, Path=BindingContext.BookTappedCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="3" VerticalOptions="Center">
+                                        <Label Text="{Binding Title}"
+                                               FontSize="15" FontAttributes="Bold"
+                                               TextColor="#1E293B"
+                                               LineBreakMode="TailTruncation"/>
+                                        <Label Text="{Binding Author}"
+                                               FontSize="13" TextColor="#64748B"/>
+                                        <Label Text="{Binding Year}"
+                                               FontSize="12" TextColor="#94A3B8"/>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="5"
+                                                         VerticalOptions="Center"
+                                                         HorizontalOptions="End">
+                                        <!-- Badge genre -->
+                                        <Border BackgroundColor="{Binding Genre, Converter={StaticResource GenreToColor}}"
+                                                StrokeThickness="0"
+                                                Padding="9,4">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="12"/>
+                                            </Border.StrokeShape>
+                                            <Label Text="{Binding Genre}"
+                                                   TextColor="White"
+                                                   FontSize="11" FontAttributes="Bold"
+                                                   HorizontalOptions="Center"/>
+                                        </Border>
+                                        <!-- Badge lu -->
+                                        <Border BackgroundColor="#DCFCE7"
+                                                StrokeThickness="0"
+                                                Padding="9,3"
+                                                IsVisible="{Binding IsRead}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="12"/>
+                                            </Border.StrokeShape>
+                                            <Label Text="Lu"
+                                                   TextColor="#16A34A"
+                                                   FontSize="11" FontAttributes="Bold"
+                                                   HorizontalOptions="Center"/>
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+
+        <!-- Barre de statistiques -->
+        <Border Grid.Row="1"
+                BackgroundColor="White"
+                Stroke="#E2E8F0"
+                StrokeThickness="1"
+                Padding="16,10">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10"/>
+            </Border.StrokeShape>
+            <Label Text="{Binding StatsText}"
+                   FontSize="13"
+                   TextColor="#6B7280"
+                   HorizontalOptions="Center"/>
+        </Border>
+
+    </Grid>
+</ContentPage>
